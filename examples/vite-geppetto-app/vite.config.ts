@@ -28,10 +28,7 @@ const gzipFixPlugin = (): Plugin => {
 export default defineConfig({
   plugins: [react(), gzipFixPlugin(), commonjs()],
   optimizeDeps: {
-    exclude: [
-      "@metacell/geppetto",
-      "@metacell/ami",
-    ],
+    exclude: ["@metacell/geppetto"],
   },
   assetsInclude: ["**/*.nii.gz"],
 });
