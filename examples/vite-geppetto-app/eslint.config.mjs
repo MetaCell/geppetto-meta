@@ -27,4 +27,12 @@ export default [
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
     },
   },
+  {
+    // Playwright scripts: top-level code runs in Node, page.evaluate() callback bodies run in the
+    // browser — both sets of globals legitimately appear in the same file.
+    files: ["e2e/**/*.mjs"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
 ];
