@@ -22,7 +22,7 @@ export function createTabSet(model, tabsetID, position = TabsetPosition.RIGHT, w
    * re-deriving this workaround.
    */
   // @ts-expect-error constructor typed as internal-only, see comment above
-  const tabset = new FlexLayout.TabSetNode(model, { id: tabsetID });
+  const tabset = new FlexLayout.TabSetNode(model, { id: tabsetID, weight });
   switch (position) {
     case TabsetPosition.RIGHT:
       rootNode.getChildren().forEach(node => node.setWeight(100 - weight));
@@ -53,7 +53,6 @@ export function createTabSet(model, tabsetID, position = TabsetPosition.RIGHT, w
 
       rootNode.removeAll();
       rootNode.addChild(hrow);
-      (tabset as any).setWeight(80);
       (hrow as any).setWeight(100);
     }
   }
