@@ -1675,10 +1675,10 @@ flatted@^3.4.2:
   resolved "https://registry.yarnpkg.com/flatted/-/flatted-3.4.4.tgz#aeeca2a506303f0cee61c59e6c9f2a88d2f29fc6"
   integrity sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==
 
-flexlayout-react@^0.8.17:
-  version "0.8.19"
-  resolved "https://registry.yarnpkg.com/flexlayout-react/-/flexlayout-react-0.8.19.tgz#44df408e1d70b97d5bd5f3d50758a27ed866b69a"
-  integrity sha512-OC8PvAZ7ElYutiSQhLbuycpzxXdIQuyREozWGu8Wx3+6G4r3ctBMUiSYEVKICgiW1wLOPwvZOSpOFqddG3eoVg==
+flexlayout-react@^0.11.2:
+  version "0.11.2"
+  resolved "https://registry.yarnpkg.com/flexlayout-react/-/flexlayout-react-0.11.2.tgz#c653e57c667facad07cdbd61f57c8ef4bf5fde50"
+  integrity sha512-cInJOtoOaBrg1siFGGcEB41W1RIrO41oYL26l2mMmacpMzEz6elysRzljql819BAlb7oEjk/AxuUvoJUo5+U1Q==
 
 fs-extra@^8.0.1:
   version "8.1.0"

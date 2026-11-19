@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Unreleased (@metacell/geppetto)
+### Known issues
+
+* `createTabSet` (`geppetto/src/layout/helpers/FlexLayoutHelper.ts`) creates `flexlayout-react` tabsets/rows by calling `TabSetNode`/`RowNode` constructors and `Node.addChild()` directly. These have been typed `@internal`-only since flexlayout-react 0.9 (currently on 0.11.2), with no public replacement API. This is a workaround other users of the library rely on too, not something flexlayout-react's maintainers have endorsed — see [caplin/FlexLayout#54](https://github.com/caplin/FlexLayout/issues/54). It still works at runtime as of 0.11.2, but upstream could change or remove it without notice in any future release. If it breaks, check that issue for a newer public API before re-deriving the workaround.
+
 ## 3.0.0
 ### Breaking change
 

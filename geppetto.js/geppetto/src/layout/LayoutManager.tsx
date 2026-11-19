@@ -67,6 +67,8 @@ export class LayoutManager {
     tabsetIconFactory: TabsetIconFactory = null,
     isMinimizeEnabled = false,
   ) {
+    this.layout = React.createRef();
+    this.layoutWrapper = React.createRef();
     this.setLayout(model);
     this.widgetFactory = new WidgetFactory(componentMap);
     this.tabsetIconFactory = tabsetIconFactory ? tabsetIconFactory : new TabsetIconFactory();
@@ -74,8 +76,6 @@ export class LayoutManager {
     this.factory = this.factory.bind(this);
     this.minimizeHelper = new MinimizeHelper(isMinimizeEnabled, this.model);
     this.defaultSplitterSize = DEFAULT_SPLITER_SIZE;
-    this.layout = React.createRef();
-    this.layoutWrapper = React.createRef();
   }
 
   setLayout(model: any) {
@@ -87,7 +87,7 @@ export class LayoutManager {
       }
       this.defaultWeights[node.getId()] = fn.bind(node)();
     });
-    this.fixRowRecursive(this.model.getRoot());
+    this.fixRowRecursive(this.model.getRootRow()!);
   }
 
   /**
@@ -129,10 +129,23 @@ export class LayoutManager {
    * @param tabSetButtons
    */
   onRenderTabSet = (panel, renderValues, tabSetButtons) => {
-    if (this.layoutWrapper.current) {
-      this.layoutWrapper.current.style.visibility = "hidden";
-    }
     if (panel.getType() === "tabset") {
+      /*
+       * Borders also go through onRenderTabSet (since flexlayout-react 0.10) but, having no tabs
+       * of their own, never reach onRenderTab to undo this hide. Since flexlayout-react 0.9/0.10,
+       * a tabset's own onRenderTab calls are no longer guaranteed to re-fire on every render pass
+       * that touches it either (tab title rendering is memoized), so a render that hides here can
+       * land with no onRenderTab call at all to show it again, leaving the layout stuck invisible.
+       * The rAF below makes the hide self-healing instead of relying on that pairing.
+       */
+      if (this.layoutWrapper.current) {
+        this.layoutWrapper.current.style.visibility = "hidden";
+        requestAnimationFrame(() => {
+          if (this.layoutWrapper.current) {
+            this.layoutWrapper.current.style.visibility = "";
+          }
+        });
+      }
       this.minimizeHelper.addMinimizeButtonToTabset(panel, renderValues);
       if (Array.isArray(tabSetButtons) && tabSetButtons.length > 0) {
         tabSetButtons.forEach(Button => {
@@ -331,7 +344,7 @@ export class LayoutManager {
       next(action);
     }
     if (nextSetLayout) {
-      this.fixRowRecursive(this.model.getRoot());
+      this.fixRowRecursive(this.model.getRootRow()!);
       next(updateLayout(this.model));
     }
   };
@@ -382,16 +395,11 @@ export class LayoutManager {
         for (const child of children) {
           empty = this.fixRowRecursive(child) && empty;
         }
-        if (this.model.getRoot() === node) {
-          if (this.childrenByTabset() <= 1) {
-            this.model.doAction(FlexLayout.Actions.updateModelAttributes({ splitterSize: 0 }));
-          } else {
-            this.model.doAction(
-              FlexLayout.Actions.updateModelAttributes({
-                splitterSize: this.defaultSplitterSize,
-              }),
-            );
-          }
+        if (this.model.getRootRow() === node && this.layoutWrapper.current) {
+          this.layoutWrapper.current.style.setProperty(
+            "--splitter-size",
+            this.childrenByTabset() <= 1 ? "0px" : `${this.defaultSplitterSize}px`,
+          );
         }
         if (!empty) {
           this.restoreWeight(node);
@@ -487,9 +495,6 @@ export class LayoutManager {
         break;
       case Actions.RENAME_TAB:
         break;
-      case Actions.ADD_NODE: {
-        break;
-      }
       case Actions.MOVE_NODE: {
         break;
       }
@@ -500,7 +505,7 @@ export class LayoutManager {
     if (defaultAction) {
       this.model.doAction(action);
     }
-    this.fixRowRecursive(this.model.getRoot());
+    this.fixRowRecursive(this.model.getRootRow()!);
 
     const newModel = this.model.toJson();
     if (oldModel !== newModel) {

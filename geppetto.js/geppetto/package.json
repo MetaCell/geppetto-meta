@@ -93,7 +93,7 @@
     "eslint-config-prettier": "^10.0.0",
     "eslint-plugin-prettier": "^5.0.0",
     "eslint-plugin-react-hooks": "^7.0.0",
-    "flexlayout-react": "^0.8.17",
+    "flexlayout-react": "^0.11.2",
     "globals": "^17.0.0",
     "jsdom": "^30.0.0",
     "oxc-transform-react": "^0.157.0",
@@ -106,14 +106,14 @@
     "typescript-eslint": "^8.0.0",
     "vite": "^8.0.0",
     "vite-plugin-dts": "^5.0.0",
-    "vitest": "^4.0.0"
+    "vitest": "^5.1.0"
   },
   "peerDependencies": {
     "@metacell/ami": "1.0.0-preview.0",
     "@mui/material": "^9.0.0",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
-    "flexlayout-react": "^0.8.17",
+    "flexlayout-react": "^0.11.2",
     "react": ">=19.0.0 <19.4.0",
     "react-dom": ">=19.0.0 <19.4.0",
     "three": "^0.187.0"

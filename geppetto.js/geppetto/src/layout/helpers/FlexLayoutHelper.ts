@@ -11,8 +11,17 @@ import * as FlexLayout from "flexlayout-react";
  * @private
  */
 export function createTabSet(model, tabsetID, position = TabsetPosition.RIGHT, weight = 50) {
-  const rootNode = model.getRoot();
+  const rootNode = model.getRootRow();
 
+  /*
+   * TabSetNode/RowNode constructors are typed as internal-only (0 args) since flexlayout-react
+   * 0.9, but still take (model, json) at runtime. No public replacement API exists; this is an
+   * undocumented workaround other users rely on too, not something the maintainers endorse (see
+   * discussion at caplin/FlexLayout#54). Risk: upstream could change or remove this without
+   * notice in any future release. If it breaks, check that issue for a newer public API before
+   * re-deriving this workaround.
+   */
+  // @ts-expect-error constructor typed as internal-only, see comment above
   const tabset = new FlexLayout.TabSetNode(model, { id: tabsetID });
   switch (position) {
     case TabsetPosition.RIGHT:
@@ -25,7 +34,8 @@ export function createTabSet(model, tabsetID, position = TabsetPosition.RIGHT, w
       break;
     case TabsetPosition.BOTTOM:
     case TabsetPosition.TOP: {
-      const hrow = new FlexLayout.RowNode(model, rootNode.windowId, {});
+      // @ts-expect-error constructor typed as internal-only, see comment above
+      const hrow = new FlexLayout.RowNode(model, {});
 
       if (position === TabsetPosition.BOTTOM) {
         (hrow as any).addChild(tabset);
