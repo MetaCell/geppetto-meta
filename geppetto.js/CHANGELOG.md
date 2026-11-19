@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## Unreleased (@metacell/geppetto)
+### Known issues
+
+* `createTabSet` (`geppetto/src/layout/helpers/FlexLayoutHelper.ts`) creates `flexlayout-react` tabsets/rows by calling `TabSetNode`/`RowNode` constructors and `Node.addChild()` directly. These have been typed `@internal`-only since flexlayout-react 0.9 (currently on 0.11.2), with no public replacement API. This is a workaround other users of the library rely on too, not something flexlayout-react's maintainers have endorsed — see [caplin/FlexLayout#54](https://github.com/caplin/FlexLayout/issues/54). It still works at runtime as of 0.11.2, but upstream could change or remove it without notice in any future release. If it breaks, check that issue for a newer public API before re-deriving the workaround.
+* An empty `flexlayout-react` tabset (no tab children) gets its `id` silently regenerated to a random UUID on `Model.fromJson`, discarding whatever `id` it was given in the JSON. Not caused by our code, but anything that looks up a tabset by a stable id after a save/reload round-trip while that tabset was empty will silently fail to find it. No known trigger in the current example apps (layouts are either always non-empty or never round-tripped through JSON while running), but worth remembering if persisted/rehydrated layouts are added later.
+
+### Bug fixes
+
+* `createTabSet`'s `weight` parameter was silently ignored for the newly created tabset: for `RIGHT`/`LEFT` it kept flexlayout-react's default weight (100) instead of the requested split, and for `TOP`/`BOTTOM` it was hardcoded to 80 regardless of what was passed. Fixed by passing `weight` into the `TabSetNode` constructor and removing the hardcoded override. No visible effect on the current example apps (none call `createTabSet` with a non-default weight today), but anything that does will now get the split it asked for. Covered by `geppetto/src/layout/helpers/__tests__/FlexLayoutHelper.test.ts`.
+
 ## 3.0.0
 ### Breaking change
 

@@ -7,6 +7,13 @@ geppetto-client/build
 geppetto-ui/build
 geppetto-core/build
 
+# geppetto/tsconfig.json has no outDir, so `yarn build:types` (tsc --emitDeclarationOnly) drops a
+# .d.ts next to every source file instead of into dist/ where the real build already puts one.
+# The two hand-written ambient-declaration files are tracked and kept.
+geppetto/src/**/*.d.ts
+!geppetto/src/declarations.d.ts
+!geppetto/src/layout/types.d.ts
+
 # Editor byproducts
 .idea/
 .vscode/
