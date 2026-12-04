@@ -34,7 +34,8 @@ class ComponentSync(widgets.Widget):
     '''Defines the synchronization widget'''
     _model_name = Unicode('ComponentSync').tag(sync=True)
     _model_module = Unicode('jupyter_geppetto').tag(sync=True)
-    _model_module_version = Unicode('~1.0.0')
+    # Semver range matched against the version the lab extension registers the model with
+    _model_module_version = Unicode('^2.0.0').tag(sync=True)
 
     componentType = Unicode('componentType').tag(sync=True)
     model = Unicode('').tag(sync=True)
@@ -124,8 +125,7 @@ class LoopTimer(threading.Thread):
         if fun == None:
             fun = self.process_events
         self.fun = fun
-        threading.Thread.__init__(self)
-        self.setDaemon(True)
+        threading.Thread.__init__(self, daemon=True)
 
     def run(self):
         self.started = True

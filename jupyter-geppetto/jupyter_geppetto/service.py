@@ -1,5 +1,4 @@
 from jupyter_geppetto import settings
-from notebook.utils import url_path_join
 import logging
 import os
 import sys
@@ -22,4 +21,4 @@ class PathService:
 
     @classmethod
     def get_webapp_resource(cls, path):
-        return url_path_join(cls.get_webapp_directory(), path)
+        return os.path.join(cls.get_webapp_directory(), path)

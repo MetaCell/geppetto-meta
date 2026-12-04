@@ -1,34 +1,84 @@
 {
-  "name": "org.geppetto.frontend.jupyter",
-  "version": "0.4.2",
-  "description": "Geppetto frontend jupyter. Geppetto is an open-source platform to build web-based tools to visualize and simulate neuroscience data and models.",
-  "repository": "http://git.geppetto.org",
-  "license": "MIT",
-  "scripts": {
-    "build": "webpack -p --progress",
-    "build-dev": "webpack --devtool source-map",
-    "build-dev:watch": "webpack --devtool source-map --progress --watch",
-    "start": "node --max_old_space_size=2048 node_modules/webpack-dev-server/bin/webpack-dev-server.js --progress  --config webpack.config.dev.js"
-  },
-  "dependencies": {
-    "@jupyter-widgets/base": "^1.2.1",
-    "underscore": "^1.8.3"
-  },
-  "devDependencies": {
-    "css-loader": "^3.0.0",
-    "less": "^2.7.2",
-    "less-loader": "^5.0.0",
-    "style-loader": "^0.13.2",
-    "webpack": "^4.35.0",
-    "webpack-cli": "^3.3.5",
-    "webpack-dev-server": "^3.7.2"
-  },
-  "buildOptions": {
-    "emitEntryPoint": true,
-    "compile": {
-      "exclude": [
-        "node_modules"
-      ]
+    "name": "@metacell/jupyter-geppetto",
+    "version": "2.0.0",
+    "description": "Geppetto extension for Notebook 7 and JupyterLab 4: connects the notebook kernel to the Geppetto application embedding it",
+    "keywords": [
+        "geppetto",
+        "jupyter",
+        "jupyterlab",
+        "jupyterlab-extension"
+    ],
+    "homepage": "https://github.com/MetaCell/geppetto-meta",
+    "bugs": {
+        "url": "https://github.com/MetaCell/geppetto-meta/issues"
+    },
+    "license": "MIT",
+    "author": {
+        "name": "The Geppetto Development Team",
+        "email": "info@geppetto.org"
+    },
+    "files": [
+        "lib/**/*.{d.ts,js,js.map,json}",
+        "style/**/*.{css,js}",
+        "src/**/*.{ts,tsx}"
+    ],
+    "main": "lib/index.js",
+    "types": "lib/index.d.ts",
+    "style": "style/index.css",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/MetaCell/geppetto-meta.git"
+    },
+    "scripts": {
+        "build": "jlpm build:lib && jlpm build:labextension:dev",
+        "build:prod": "jlpm clean && jlpm build:lib:prod && jlpm build:labextension",
+        "build:labextension": "jupyter-builder build .",
+        "build:labextension:dev": "jupyter-builder build --development True .",
+        "build:lib": "tsc --sourceMap",
+        "build:lib:prod": "tsc",
+        "clean": "jlpm clean:lib",
+        "clean:lib": "rimraf lib tsconfig.tsbuildinfo",
+        "clean:labextension": "rimraf ../jupyter_geppetto/labextension",
+        "clean:all": "jlpm clean:lib && jlpm clean:labextension",
+        "install:extension": "jlpm build",
+        "watch": "run-p watch:src watch:labextension",
+        "watch:src": "tsc -w --sourceMap",
+        "watch:labextension": "jupyter-builder watch ."
+    },
+    "dependencies": {
+        "@jupyter-widgets/base": "^6.0.0",
+        "@jupyterlab/application": "^4.0.0",
+        "@jupyterlab/apputils": "^4.0.0",
+        "@jupyterlab/notebook": "^4.0.0",
+        "@jupyterlab/services": "^7.0.0"
+    },
+    "devDependencies": {
+        "@jupyter/builder": "^1.2.0",
+        "npm-run-all2": "^7.0.1",
+        "rimraf": "^5.0.1",
+        "typescript": "~5.5.4",
+        "yjs": "^13.5.0"
+    },
+    "resolutions": {
+        "lib0": "0.2.111",
+        "webpack": "5.106.0"
+    },
+    "sideEffects": [
+        "style/*.css",
+        "style/index.js"
+    ],
+    "styleModule": "style/index.js",
+    "publishConfig": {
+        "access": "public"
+    },
+    "jupyterlab": {
+        "extension": true,
+        "outputDir": "../jupyter_geppetto/labextension",
+        "sharedPackages": {
+            "@jupyter-widgets/base": {
+                "bundled": false,
+                "singleton": true
+            }
+        }
     }
-  }
 }
