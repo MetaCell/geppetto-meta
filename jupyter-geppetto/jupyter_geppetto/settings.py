@@ -16,6 +16,15 @@ webapp_root_paths = ['/geppetto']
 
 home_page = '/geppetto'
 
+# Context paths of the frontend (contextPath in GeppettoConfiguration.json). The frontend loads from there the
+# files emitted by its build (images, fonts, code chunks), so the web client is served under them as well.
+context_paths = ['org.geppetto.frontend']
+
+# Routes are mounted at the base url of the Jupyter server. Set to True to restore the 1.x behaviour, where
+# all the routes are also added under any path preceding the home page in a request: it served the context
+# path above. @deprecated
+dynamic_base_path = False
+
 geppetto_servlet_path_name = 'GeppettoServlet'
 
 

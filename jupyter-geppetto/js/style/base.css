@@ -1,0 +1,41 @@
+/*
+  Notebook embedded in a Geppetto application: only the cells are shown, on a transparent
+  background, so that the notebook blends into the panel of the application.
+  The colours of the text come from the Jupyter theme: applications with a dark panel should
+  select a dark theme (see the README).
+*/
+
+/* Jupyter interface around the notebook (Notebook 7) */
+body.geppetto-embedded:not(.geppetto-show-chrome) #top-panel-wrapper,
+body.geppetto-embedded:not(.geppetto-show-chrome) #menu-panel-wrapper,
+body.geppetto-embedded:not(.geppetto-show-chrome) #spacer-widget-top,
+body.geppetto-embedded:not(.geppetto-show-chrome) #spacer-widget-bottom,
+body.geppetto-embedded:not(.geppetto-show-chrome) .jp-NotebookPanel-toolbar {
+  display: none !important;
+  min-height: 0 !important;
+}
+
+/* Use the whole width of the panel */
+body.geppetto-embedded {
+  --jp-notebook-max-width: 100%;
+}
+
+body.geppetto-embedded,
+body.geppetto-embedded #main,
+body.geppetto-embedded #main-panel,
+body.geppetto-embedded #spacer-widget-top,
+body.geppetto-embedded #spacer-widget-bottom,
+body.geppetto-embedded .jp-NotebookPanel,
+body.geppetto-embedded .jp-Notebook,
+body.geppetto-embedded .jp-WindowedPanel-outer,
+body.geppetto-embedded .jp-WindowedPanel-outer > *,
+body.geppetto-embedded .jp-WindowedPanel-viewport,
+body.geppetto-embedded .jp-Notebook .jp-Cell {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body.geppetto-embedded .jp-Notebook {
+  padding-left: 0;
+  padding-right: 0;
+}

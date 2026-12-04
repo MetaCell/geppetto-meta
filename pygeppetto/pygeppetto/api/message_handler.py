@@ -466,8 +466,8 @@ class GeppettoMessageHandler:
         self.geppettoProject = geppettoProject
 
     def getVersionNumber(self, requestID):
-        import pkg_resources  # part of setuptools
-        return pkg_resources.require("pygeppetto")[0].version
+        from importlib.metadata import version
+        return version("pygeppetto")
 
     def convertRunnableQueriesDataTransferModel(self, runnableQueries):
         from pygeppetto.model.datasources.datasources import RunnableQuery

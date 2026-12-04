@@ -1,13 +1,11 @@
 '''
 Define decorators to easily define action controllers
 
+This module is imported by the applications to declare their routes, possibly from within the
+notebook kernel. It does not import the Jupyter server: the tornado handler of a route is built
+the first time it is requested, which happens when the server extension mounts the routes.
 '''
-from notebook.base.handlers import IPythonHandler
-from tornado.web import RequestHandler, StaticFileHandler
 import logging
-from jupyter_geppetto import utils
-
-
 import sys
 
 
@@ -27,10 +25,71 @@ class METHODS:
     DELETE = 'delete'
 
 
+class HandlerType(type):
+    '''Just a recognizable metaclass'''
+    pass
+
+
+def _argument_names(fn):
+    '''Names of the declared parameters of fn (local variables excluded)'''
+    code = fn.__code__
+    return code.co_varnames[:code.co_argcount + code.co_kwonlyargcount]
+
+
+def build_handler(path, method, fn, headers=None):
+    '''Build the tornado handler class which runs fn for the given http method.
+
+    The handler is a Jupyter Server handler and requires an authenticated user.
+    '''
+    from jupyter_server.base.handlers import JupyterHandler
+    from tornado import web
+
+    headers = headers or {}
+
+    def handlerFn(self, *args):
+        logging.info('Calling {}'.format(fn.__name__))
+        function_arguments = _argument_names(fn)
+        kwargs = {name: self.get_query_argument(name)
+                  for name in function_arguments[len(args) + 1:]
+                  if self.get_query_argument(name, None) != None
+                  }
+        kwargs.update({name: self.get_body_argument(name)
+                       for name in function_arguments[len(args) + 1:]
+                       if self.get_body_argument(name, None) != None
+                       })
+        logging.debug('Positional arguments: {}'.format(args))
+        logging.debug('Keyword arguments: {}'.format(kwargs))
+        value = fn(self, *args, **kwargs)
+
+        for hname, hvalue in headers.items():
+            self.set_header(hname, hvalue)
+        if value is not None:
+            self.finish(value)
+
+    handlerFn.__name__ = method
+    handlerFn.__doc__ = fn.__doc__
+    return HandlerType(path, (JupyterHandler,), {method: web.authenticated(handlerFn)})
+
+
 class Route:
-    def __init__(self, path, handler):
+    '''A path and the handler serving it.
+
+    Routes created by the action decorators hold the decorated function and build their handler
+    lazily; routes can also be created from an existing tornado handler class.
+    '''
+
+    def __init__(self, path, handler=None, method=None, fn=None, headers=None):
         self.path = path
-        self.handler = handler
+        self.method = method
+        self.fn = fn
+        self.headers = headers or {}
+        self._handler = handler
+
+    @property
+    def handler(self):
+        if self._handler is None:
+            self._handler = build_handler(self.path, self.method, self.fn, self.headers)
+        return self._handler
 
 
 @export
@@ -55,16 +114,13 @@ class RouteManager:
     def add_controller(cls, controller_class):
         '''A controller is a class which defined the actions as methods decorated with tornado_action decorators
         (get, post, or custom)'''
-        cls.routes += [c for c in controller_class.__dict__.values() if type(c) == Route]
+        cls.routes += [c for c in controller_class.__dict__.values()
+                       if type(c) == Route and c not in cls.routes]
 
     @classmethod
     def add_web_client(cls, files_path):
-        cls.static.append(files_path)
-
-
-class HandlerType(type):
-    '''Just a recognizable metaclass'''
-    pass
+        if files_path not in cls.static:
+            cls.static.append(files_path)
 
 
 def tornado_action(method, path, headers={}):
@@ -75,28 +131,7 @@ def tornado_action(method, path, headers={}):
             method, tuple(getattr(METHODS, m) for m in dir(METHODS) if not '_' in m))
 
     def real_decorator(fn):
-        def handlerFn(self, *args):
-            logging.info('Calling {}'.format(fn.__name__))
-            function_arguments = fn.__code__.co_varnames
-            kwargs = {name: self.get_query_argument(name)
-                      for name in function_arguments[len(args) + 1:]
-                      if self.get_query_argument(name, None) != None
-                      }
-            kwargs.update({name: self.get_body_argument(name)
-                           for name in function_arguments[len(args) + 1:]
-                           if self.get_body_argument(name, None) != None
-                           })
-            logging.debug('Positional arguments: {}'.format(args))
-            logging.debug('Keyword arguments: {}'.format(kwargs))
-            value = fn(self, *args, **kwargs)
-
-            for hname, hvalue in headers.items():
-                self.set_header(hname, hvalue)
-            if value is not None:
-                self.finish(value)
-
-        route = Route(path, HandlerType(path, (IPythonHandler,), {method: handlerFn}))
-        return route
+        return Route(path, method=method, fn=fn, headers=headers)
 
     return real_decorator
 
@@ -114,67 +149,3 @@ def get(path, headers={}):
 def post(path, headers={}):
     '''Annotation for post actions'''
     return tornado_action(METHODS.POST, path, headers)
-
-
-if __name__ == '__main__':
-    class TestController:
-
-        @get('/test')
-        def foo(self, arg, argument=1):
-            return '{} {} {}'.format('foo', arg, argument)
-
-
-    print(TestController.foo.path, TestController.foo.handler)
-
-
-    class MockApplication:
-        ui_methods = {}
-        ui_modules = {}
-        settings = {}
-
-        def log_request(self, *args):
-            pass
-
-
-    class MockConnection:
-        def set_close_callback(self, *args):
-            return 0
-
-        def write(self, something, callback=None):
-            print('write')
-            print(something)
-
-        def finish(self, *args, **kwargs):
-            print('finish')
-
-        def write_headers(self, *args, **kwargs):
-            print('write_headers')
-
-
-    class MockRequest:
-        connection = MockConnection()
-        query_arguments = {'argument': ['2']}
-        method = 'GET'
-        headers = {}
-        uri = ''
-        remote_ip = ''
-
-
-    print("\n\nTest auto created handler")
-    handler = TestController.foo.handler(MockApplication(), MockRequest())
-    handler._execute([])
-    handler._finished = False
-    handler.get(1)
-
-    print("\n\nTest standard handler")
-
-
-    class EquivalentHandler(RequestHandler):
-        def get(self, arg):
-            self.finish('{} {} {}'.format('foo', arg, self.get_query_argument('argument')))
-
-
-    handler = EquivalentHandler(MockApplication(), MockRequest())
-    handler._execute([])
-    handler._finished = False
-    handler.get(1)

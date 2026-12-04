@@ -6,3 +6,11 @@ settings.json
 # jupyter_geppetto/*.js
 jupyter_geppetto/*.js.map
 *.DS_Store
+
+# Lab extension build
+jupyter_geppetto/labextension
+js/lib/
+js/*.tsbuildinfo
+js/.yarn/
+.pytest_cache/
+__pycache__/

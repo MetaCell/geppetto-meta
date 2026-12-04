@@ -2,14 +2,15 @@
 Class used to process Web Socket Connections. Messages sent from the connecting clients, web socket connections,
 are received in here.
 """
-from __future__ import print_function
-
 import gzip
 import json
 import logging
 import time
 
 from jupyter_geppetto import settings
+from jupyter_server.auth.decorator import ws_authenticated
+from jupyter_server.base.handlers import JupyterHandler
+from jupyter_server.base.websocket import WebSocketMixin
 from pyecore.ecore import EList
 from pygeppetto.api.inbound_messages import InboundMessages
 from pygeppetto.api.message_handler import GeppettoMessageHandler
@@ -19,9 +20,21 @@ from tornado.websocket import WebSocketHandler
 MANAGERS_HANGING_TIME_SECONDS = 60 * 5
 
 
-class TornadoGeppettoWebSocketHandler(WebSocketHandler, GeppettoMessageHandler):
+class TornadoGeppettoWebSocketHandler(WebSocketMixin, WebSocketHandler, JupyterHandler, GeppettoMessageHandler):
+    """Geppetto websocket, served by the Jupyter server with its authentication and origin checks."""
     hanging_managers = {}
-    def open(self):
+
+    def set_default_headers(self):
+        """The default headers of Jupyter handlers do not make sense for a websocket"""
+
+    @ws_authenticated
+    async def get(self, *args, **kwargs):
+        return await super().get(*args, **kwargs)
+
+    def open(self, *args, **kwargs):
+        if getattr(self, 'ws_connection', None) is not None:
+            # Real connection: lets the Jupyter server set up the keep alive pings
+            super().open(*args, **kwargs)
         # 1 -> Send the connection
         logging.info('Open websocket')
 
@@ -29,7 +42,7 @@ class TornadoGeppettoWebSocketHandler(WebSocketHandler, GeppettoMessageHandler):
 
         # 2 -> Check user privileges
         self.sendPrivileges()
-        
+
     def send_message_data(self, msg_data):
         msg = json.dumps(msg_data)
         if settings.websocket.compression_enabled and len(msg) > settings.websocket.min_message_length_for_compression:
@@ -74,4 +87,4 @@ class TornadoGeppettoWebSocketHandler(WebSocketHandler, GeppettoMessageHandler):
 
             GeppettoManager.cleanup_instance(client_id)
 
-        Thread(target=clean_up).start()
+        Thread(target=clean_up, daemon=True).start()
