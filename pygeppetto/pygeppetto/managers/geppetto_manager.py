@@ -48,8 +48,14 @@ class GeppettoManager(object):
 
     @classmethod
     def replace_instance(cls, old_scope_id, new_scope_id):
-        cls.__instances[new_scope_id] = cls.__instances[old_scope_id]
+        """Move the manager of old_scope_id to new_scope_id and return it.
+
+        Callers such as the websocket reconnect handler use the returned manager.
+        """
+        manager = cls.__instances[old_scope_id]
         cls.cleanup_instance(old_scope_id)
+        cls.__instances[new_scope_id] = manager
+        return manager
 
     @classmethod
     def cleanup_instance(cls, client_id):
