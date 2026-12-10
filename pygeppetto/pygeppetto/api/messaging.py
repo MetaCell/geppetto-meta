@@ -41,6 +41,9 @@ class TransportMessageFactory(object):
         if type_ == ERROR:
             if (type(update) == dict):
                 payload.update(update)
+                # The client displays payload.message; handlers send {"error": str(e)}.
+                if 'message' not in payload and 'error' in payload:
+                    payload['message'] = payload['error']
             else:
                 payload.update({'message': update})
         elif type_ == INFO_MESSAGE:
