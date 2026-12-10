@@ -92,3 +92,39 @@ def test_import_type(geppetto_project):
     assert 1 == len(imported_type.variables)
     assert imported_type.variables[0].initialValues[0].value.text == 'imported!!!'
     # assert GeppettoModelAccess().get_value('v4.vi') ==
+
+
+def test_replace_instance_returns_recovered_manager(geppetto_project):
+    # jupyter_geppetto's reconnect handler does
+    # `self.geppettoManager = GeppettoManager.replace_instance(old_id, new_id)`
+    old_scope_id, new_scope_id = 'reconnect-old-scope', 'reconnect-new-scope'
+    old_manager = GeppettoManager.get_instance(old_scope_id)
+    group = LocalUserGroup('reconnectgroup', privileges=[e for e in UserPrivileges])
+    old_manager.user = LocalUser(id=2, name='ReconnectUser', projects=(geppetto_project,), group=group)
+    old_manager.load_project(geppetto_project)
+    GeppettoManager.get_instance(new_scope_id)  # created when the new connection opens
+    try:
+        recovered = GeppettoManager.replace_instance(old_scope_id, new_scope_id)
+
+        assert recovered is old_manager
+        assert GeppettoManager.get_instance(new_scope_id) is old_manager
+        assert not GeppettoManager.has_instance(old_scope_id)
+        assert recovered.is_project_open(geppetto_project)
+        GeppettoModelSerializer.serialize(geppetto_project.geppettoModel, True)
+        model = recovered.resolve_import_value(path='v3.v31', geppetto_project=geppetto_project, experiment=None)
+        assert 4 == pointer_utility.find_variable_from_path(model=model, path='v3.v31').initialValues[0].value.value[0]
+    finally:
+        GeppettoManager.cleanup_instance(old_scope_id)
+        GeppettoManager.cleanup_instance(new_scope_id)
+
+
+def test_replace_instance_keeps_manager_when_scope_id_is_reused():
+    # id() of a closed connection handler can be reused by the next handler
+    scope_id = 'reconnect-reused-scope'
+    manager = GeppettoManager.get_instance(scope_id)
+    try:
+        assert GeppettoManager.replace_instance(scope_id, scope_id) is manager
+        assert GeppettoManager.has_instance(scope_id)
+        assert GeppettoManager.get_instance(scope_id) is manager
+    finally:
+        GeppettoManager.cleanup_instance(scope_id)
